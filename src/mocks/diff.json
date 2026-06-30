@@ -1,0 +1,43 @@
+{
+  "repo": "acme/checkout-service",
+  "mrId": 482,
+  "title": "feat(checkout): add idempotency key to /charge endpoint",
+  "author": "jdoe",
+  "branch": "feature/checkout-idempotency",
+  "targetBranch": "main",
+  "files": [
+    {
+      "path": "src/routes/charge.ts",
+      "status": "modified",
+      "additions": 24,
+      "deletions": 3,
+      "patch": "@@ -10,6 +10,14 @@ export async function chargeHandler(req, res) {\n+  const idempotencyKey = req.header('Idempotency-Key');\n+  if (!idempotencyKey) {\n+    return res.status(400).json({ error: 'Idempotency-Key header is required' });\n+  }\n+  const existing = await charges.findByIdempotencyKey(idempotencyKey);\n+  if (existing) {\n+    return res.status(200).json(existing);\n+  }\n   const charge = await charges.create({ amount, currency, customerId });\n+  await charges.linkIdempotencyKey(idempotencyKey, charge.id);\n   return res.status(201).json(charge);\n }"
+    },
+    {
+      "path": "src/db/charges.ts",
+      "status": "modified",
+      "additions": 12,
+      "deletions": 0,
+      "patch": "@@ +44,12 @@ export const charges = {\n+  async findByIdempotencyKey(key) {\n+    return db('charges').where({ idempotency_key: key }).first();\n+  },\n+  async linkIdempotencyKey(key, chargeId) {\n+    return db('charges').where({ id: chargeId }).update({ idempotency_key: key });\n+  }\n }"
+    },
+    {
+      "path": "test/charge.spec.ts",
+      "status": "added",
+      "additions": 38,
+      "deletions": 0,
+      "patch": "@@ added new test file covering happy path, duplicate key, and missing header."
+    },
+    {
+      "path": "package-lock.json",
+      "status": "modified",
+      "additions": 1240,
+      "deletions": 1180,
+      "patch": "[elided: lockfile churn]"
+    }
+  ],
+  "stats": {
+    "filesChanged": 4,
+    "additions": 1314,
+    "deletions": 1183
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "PAY-1271",
+  "url": "https://pm.example.com/browse/PAY-1271",
+  "title": "Prevent duplicate charges when client retries /charge",
+  "type": "Story",
+  "status": "In Review",
+  "priority": "High",
+  "assignee": "jdoe",
+  "description": "Customers occasionally see duplicate charges when their mobile client retries a payment after a flaky network. The /charge endpoint must accept an Idempotency-Key header so retries with the same key return the original charge instead of creating a new one. Acceptance: missing header returns 400, repeated key returns the original 200, new key creates a new charge."
+}
